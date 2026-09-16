@@ -15,8 +15,31 @@ jobs:
           ref: v26.08
           fetch-depth: 1
 
-      - name: Show configuration
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Check environment
         run: |
+          echo "Host:"
+          uname -a
+          echo
+          echo "Architecture:"
+          uname -m
+          echo
+          echo "Binfmt:"
+          ls -la /proc/sys/fs/binfmt_misc/ || true
+          echo
+          update-binfmts --display qemu-aarch64 || true
+          echo
+          echo "Docker:"
+          docker version
+          echo
+          echo "Armbian:"
           git branch --show-current
           git log -1 --oneline
           test -f config/boards/rockpi-4a.csc
@@ -35,10 +58,13 @@ jobs:
             KERNEL_GIT=shallow
 
       - name: List generated images
+        if: always()
         run: |
-          ls -lah output/images/
+          echo "=== output/images ==="
+          ls -lah output/images/ || true
 
       - name: Upload image
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: armbian-rockpi-4a
