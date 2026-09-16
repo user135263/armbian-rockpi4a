@@ -1,0 +1,45 @@
+name: Build Armbian ROCK Pi 4A
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Armbian
+        uses: actions/checkout@v4
+        with:
+          repository: armbian/build
+          ref: v26.08
+          fetch-depth: 1
+
+      - name: Show configuration
+        run: |
+          git branch --show-current
+          git log -1 --oneline
+          test -f config/boards/rockpi-4a.csc
+          echo "rockpi-4a.csc found"
+
+      - name: Build Armbian
+        run: |
+          ./compile.sh \
+            BOARD=rockpi-4a \
+            BRANCH=current \
+            RELEASE=resolute \
+            BUILD_DESKTOP=no \
+            BUILD_MINIMAL=yes \
+            BETA=no \
+            KERNEL_GIT=shallow
+
+      - name: List generated images
+        run: |
+          ls -lah output/images/
+
+      - name: Upload image
+        uses: actions/upload-artifact@v4
+        with:
+          name: armbian-rockpi-4a
+          path: output/images/*
+          if-no-files-found: error
