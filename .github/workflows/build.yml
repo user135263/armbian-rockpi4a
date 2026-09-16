@@ -31,6 +31,7 @@ jobs:
             BUILD_DESKTOP=no \
             BUILD_MINIMAL=yes \
             BETA=no \
+            KERNEL_CONFIGURE=no \
             KERNEL_GIT=shallow
 
       - name: List generated images
